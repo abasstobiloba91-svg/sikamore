@@ -59,18 +59,23 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    async function fetchLatestProducts() {
+    async function fetchAllProductsNewestFirst() {
+      const now = new Date().toISOString();
       const { data } = await supabase
         .from('products')
         .select('image')
+        .lte('published_at', now)
         .neq('is_hidden', true)
-        .order('created_at', { ascending: false })
-        .limit(5);
+        .order('created_at', { ascending: false });
 
       if (data && data.length > 0) {
-        const extractedUrls = data
-          .map(product => getPrimaryImage(product.image))
-          .filter(url => url !== '');
+        const extractedUrls = [
+          ...new Set(
+            data
+              .map(product => getPrimaryImage(product.image))
+              .filter(url => url !== '')
+          )
+        ];
         
         if (extractedUrls.length > 0) {
           setBgImages(extractedUrls);
@@ -79,7 +84,7 @@ export default function HomePage() {
       }
       setBgImages([FALLBACK_HERO_IMAGE]);
     }
-    fetchLatestProducts();
+    fetchAllProductsNewestFirst();
   }, []);
 
   useEffect(() => {
@@ -105,7 +110,7 @@ export default function HomePage() {
         {bgImages.length > 0 ? (
           bgImages.map((img, index) => (
             <SmoothBackgroundImage 
-              key={img} 
+              key={`${img}-${index}`} 
               img={img} 
               isActive={index === currentIndex} 
               isFirst={index === 0} 
@@ -143,7 +148,7 @@ export default function HomePage() {
             <img
               src="/client-logo.jpeg"
               alt="S. Sikamòre"
-              className="h-16 sm:h-24 md:h-28 w-auto object-contain mb-6 rounded-sm"
+              className="w-56 sm:w-72 md:w-96 max-h-40 sm:max-h-52 object-contain mb-6 rounded-sm"
             />
             <p className="text-[9px] sm:text-[11px] tracking-[0.3em] uppercase text-zinc-200 mb-12 max-w-md leading-relaxed">
               Finely crafted for audacious women who carry light and purpose.
