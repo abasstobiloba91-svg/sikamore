@@ -20,19 +20,15 @@ const getPrimaryImage = (payload) => {
   }
 };
 
-// We save your image as a constant so we can reuse it smoothly
-const INITIAL_HERO_IMAGE = "https://pub-3de2bdb34f894d6b9ddcb8b4ddb42ad5.r2.dev/KIKI%20EAST%20WEST%20-%20PEACH3.jpeg";
+const FALLBACK_HERO_IMAGE = "https://pub-3de2bdb34f894d6b9ddcb8b4ddb42ad5.r2.dev/KIKI%20EAST%20WEST%20-%20PEACH3.jpeg";
 
-// ==========================================
-// SMOOTH IMAGE LOADER COMPONENT
-// ==========================================
 function SmoothBackgroundImage({ img, isActive, isFirst }) {
   const [isLoaded, setIsLoaded] = useState(false);
 
   return (
     <div
       className={`absolute inset-0 transition-all duration-[2000ms] ease-in-out ${
-        isActive && (isLoaded || isFirst) ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
+        isActive && isLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
       }`}
     >
       <img 
@@ -48,11 +44,10 @@ function SmoothBackgroundImage({ img, isActive, isFirst }) {
 }
 
 export default function HomePage() {
-  const [bgImages, setBgImages] = useState([INITIAL_HERO_IMAGE]);
+  const [bgImages, setBgImages] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userSession, setUserSession] = useState(null);
 
-  // Check login status
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) setUserSession(session.user);
@@ -63,12 +58,12 @@ export default function HomePage() {
     });
   }, []);
 
-  // Fetch background images
   useEffect(() => {
     async function fetchLatestProducts() {
       const { data } = await supabase
         .from('products')
         .select('image')
+        .neq('is_hidden', true)
         .order('created_at', { ascending: false })
         .limit(5);
 
@@ -78,17 +73,15 @@ export default function HomePage() {
           .filter(url => url !== '');
         
         if (extractedUrls.length > 0) {
-          // FIX: Merge the images instead of replacing them. 
-          // This allows the first image to stay in the DOM and fade out beautifully.
-          const mergedUrls = [INITIAL_HERO_IMAGE, ...extractedUrls.filter(url => url !== INITIAL_HERO_IMAGE)];
-          setBgImages(mergedUrls);
+          setBgImages(extractedUrls);
+          return;
         }
       }
+      setBgImages([FALLBACK_HERO_IMAGE]);
     }
     fetchLatestProducts();
   }, []);
 
-  // Cycle images
   useEffect(() => {
     if (bgImages.length <= 1) return;
     const interval = setInterval(() => {
@@ -99,11 +92,6 @@ export default function HomePage() {
 
   return (
     <>
-      {/* 
-        BRUTE FORCE IOS FIX: 
-        This style block forces the physical mobile browser background to be black 
-        and disables the elastic swipe-bounce effect completely.
-      */}
       <style dangerouslySetInnerHTML={{__html: `
         body, html { 
           background-color: #0A0A0A !important; 
@@ -152,9 +140,11 @@ export default function HomePage() {
         {/* 4. MAIN CONTENT */}
         <main className="relative z-20 flex-1 flex flex-col items-center justify-center px-4 text-center">
           <div className="animate-fade-in flex flex-col items-center">
-            <h1 className="text-3xl sm:text-5xl md:text-6xl tracking-[0.4em] sm:tracking-[0.5em] font-serif font-light mb-6 uppercase pl-[0.2em]">
-              S. Sikamòre
-            </h1>
+            <img
+              src="/client-logo.jpeg"
+              alt="S. Sikamòre"
+              className="h-16 sm:h-24 md:h-28 w-auto object-contain mb-6 rounded-sm"
+            />
             <p className="text-[9px] sm:text-[11px] tracking-[0.3em] uppercase text-zinc-200 mb-12 max-w-md leading-relaxed">
               Finely crafted for audacious women who carry light and purpose.
             </p>
@@ -169,8 +159,6 @@ export default function HomePage() {
 
         {/* 5. LUXURY FOOTER */}
         <footer className="relative z-20 w-full pb-8 pt-10 flex flex-col items-center text-center">
-          
-          {/* Social Icons */}
           <div className="flex items-center gap-8 mb-6">
             <a href="https://instagram.com/ssikamore" target="_blank" rel="noreferrer" className="text-white hover:text-zinc-400 transition-colors">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
