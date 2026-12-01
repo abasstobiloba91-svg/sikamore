@@ -442,8 +442,10 @@ export default function CheckoutPage() {
     <div className="min-h-screen bg-white text-black font-sans antialiased text-[11px] py-12 px-4 sm:px-8 max-w-[1400px] mx-auto animate-fade-in">
       
       <div className="mb-12 text-center border-b border-zinc-100 pb-8">
-        <Link href="/shop" className="text-xl font-normal tracking-[0.4em] uppercase font-serif text-black hover:text-zinc-500 transition-colors">S. SIKAMÒRE</Link>
-        <p className="text-[8px] tracking-[0.25em] uppercase text-zinc-400 mt-2">Secure Checkout</p>
+        <Link href="/shop" className="inline-block">
+          <img src="/client-logo.jpeg" alt="S. Sikamòre" className="h-10 sm:h-12 w-auto object-contain mx-auto mix-blend-multiply" />
+        </Link>
+        <p className="text-[8px] tracking-[0.25em] uppercase text-zinc-400 mt-3">Secure Checkout</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
