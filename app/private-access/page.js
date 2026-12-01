@@ -116,7 +116,6 @@ export default function PrivateEarlyAccessPage() {
         return true;
       };
 
-      // 1. Primary: Vercel Server Edge Geo (/api/geo) — Zero rate limits & ad-blocker proof
       try {
         const res = await fetch('/api/geo', { cache: 'no-store' });
         if (res.ok) {
@@ -125,7 +124,6 @@ export default function PrivateEarlyAccessPage() {
         }
       } catch (err) {}
 
-      // 2. Fallback: ipwho.is
       try {
         const fallbackRes = await fetch('https://ipwho.is/');
         if (fallbackRes.ok) {
@@ -134,7 +132,6 @@ export default function PrivateEarlyAccessPage() {
         }
       } catch (err) {}
 
-      // 3. Last-resort browser timezone check
       try {
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
         if (tz && tz !== 'Africa/Lagos') {
@@ -296,11 +293,6 @@ export default function PrivateEarlyAccessPage() {
         <div className="flex flex-col gap-1 mt-4 text-left px-1">
           <h3 className="text-[10px] sm:text-[11px] tracking-[0.15em] uppercase text-zinc-800 truncate">{product.name}</h3>
           <p className="text-[11px] sm:text-[13px] tracking-widest text-black font-medium">{formatPrice(product.price)}</p>
-          {!product.is_sold_out && product.stock_quantity > 0 && (
-            <p className="text-[9px] tracking-[0.15em] uppercase text-[#D31313] font-medium mt-0.5">
-              Only {product.stock_quantity} left
-            </p>
-          )}
           <div className="flex lg:hidden flex-col gap-2 mt-3 w-full">
             <button type="button" onClick={(e) => handleAddToCart(e, product)} disabled={product.is_sold_out} className={`w-full bg-black text-white py-2.5 text-[8px] uppercase tracking-[0.2em] font-medium transition-colors ${product.is_sold_out ? 'opacity-50 cursor-not-allowed' : ''}`}>Add to Cart</button>
             <Link href={`/product/${productSlug}`} className="w-full text-center bg-white text-black border border-zinc-200 py-2.5 text-[8px] uppercase tracking-[0.2em] font-medium active:bg-zinc-50 transition-colors block">View Product</Link>
@@ -320,8 +312,8 @@ export default function PrivateEarlyAccessPage() {
 
         <header className="bg-white text-black border-b border-zinc-200">
           <div className="max-w-[1600px] mx-auto px-4 sm:px-8 h-20 sm:h-24 flex items-center justify-center">
-            <Link href="/" className="text-[15px] sm:text-xl font-bold tracking-[0.3em] sm:tracking-[0.4em] uppercase font-serif text-center text-black pl-[0.3em] whitespace-nowrap">
-              S. SIKAMÒRE
+            <Link href="/" className="flex items-center justify-center">
+              <img src="/client-logo.jpeg" alt="S. Sikamòre" className="h-10 sm:h-12 w-auto object-contain mix-blend-multiply" />
             </Link>
           </div>
         </header>
@@ -550,12 +542,7 @@ export default function PrivateEarlyAccessPage() {
                     <svg className="w-5 h-5" fill={wishlist.some(w => w.id === quickViewProduct.id) ? "#D31313" : "none"} stroke={wishlist.some(w => w.id === quickViewProduct.id) ? "#D31313" : "currentColor"} strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>
                   </button>
                 </div>
-                <p className="text-xs tracking-widest font-medium mb-1 text-zinc-500">{formatPrice(quickViewProduct.price)}</p>
-                {!quickViewProduct.is_sold_out && quickViewProduct.stock_quantity > 0 && (
-                  <p className="text-[9px] tracking-[0.15em] uppercase text-[#D31313] font-medium mb-5">
-                    Only {quickViewProduct.stock_quantity} left
-                  </p>
-                )}
+                <p className="text-xs tracking-widest font-medium mb-6 text-zinc-500">{formatPrice(quickViewProduct.price)}</p>
 
                 <div className="mb-5">
                   <span className="text-[8px] tracking-widest uppercase text-zinc-400 block mb-2">Choose your perfect size</span>
