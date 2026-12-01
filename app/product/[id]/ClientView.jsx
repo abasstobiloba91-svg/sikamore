@@ -58,7 +58,6 @@ export default function ClientView({ product }) {
         return true;
       };
 
-      // 1. Primary: Vercel Server Edge Geo (/api/geo)
       try {
         const res = await fetch('/api/geo', { cache: 'no-store' });
         if (res.ok) {
@@ -67,7 +66,6 @@ export default function ClientView({ product }) {
         }
       } catch (err) {}
 
-      // 2. Fallback: ipwho.is
       try {
         const fallbackRes = await fetch('https://ipwho.is/');
         if (fallbackRes.ok) {
@@ -76,7 +74,6 @@ export default function ClientView({ product }) {
         }
       } catch (err) {}
 
-      // 3. Last-resort browser timezone check
       try {
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
         if (tz && tz !== 'Africa/Lagos') {
@@ -120,7 +117,9 @@ export default function ClientView({ product }) {
       <header className="border-b border-zinc-200 h-20 bg-white flex items-center shrink-0">
         <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-8 flex items-center justify-between">
           <Link href={product.is_hidden ? "/private-access" : "/shop"} className="text-[9px] uppercase tracking-widest text-zinc-500 hover:text-black transition-colors">&larr; Back to Collection</Link>
-          <Link href="/" className="text-sm sm:text-lg font-serif uppercase tracking-[0.3em] font-bold">S. SIKAMÒRE</Link>
+          <Link href="/" className="flex items-center justify-center">
+            <img src="/client-logo.jpeg" alt="S. Sikamòre" className="h-9 sm:h-11 w-auto object-contain mix-blend-multiply" />
+          </Link>
           <div className="w-[100px] text-right">
             <button onClick={copyToClipboard} className="text-[9px] uppercase tracking-widest text-black border border-black px-3 py-1.5 hover:bg-black hover:text-white transition-colors">Share</button>
           </div>
@@ -143,13 +142,7 @@ export default function ClientView({ product }) {
             <h1 className="text-xl sm:text-2xl font-normal tracking-[0.2em] uppercase font-serif pr-4">{product.name}</h1>
             <button onClick={() => toggleWishlist({ id: String(product.id), name: product.name, price: product.price, image: getPrimaryImage(product.image) })} className="text-black hover:scale-110 transition-transform"><svg className="w-5 h-5" fill={wishlist.some(w => w.id === String(product.id)) ? "#D31313" : "none"} stroke={wishlist.some(w => w.id === String(product.id)) ? "#D31313" : "currentColor"} strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg></button>
           </div>
-          <p className="text-sm tracking-widest font-medium mb-1.5 text-zinc-500">{formatPrice(product.price)}</p>
-          {!product.is_sold_out && product.stock_quantity > 0 && (
-            <p className="text-[10px] tracking-[0.15em] uppercase text-[#D31313] font-medium mb-7">
-              Only {product.stock_quantity} left
-            </p>
-          )}
-          {(product.is_sold_out || !product.stock_quantity || product.stock_quantity <= 0) && <div className="mb-7" />}
+          <p className="text-sm tracking-widest font-medium mb-8 text-zinc-500">{formatPrice(product.price)}</p>
 
           <div className="mb-6">
             <span className="text-[9px] tracking-widest uppercase text-zinc-400 block mb-3">Select Size</span>
